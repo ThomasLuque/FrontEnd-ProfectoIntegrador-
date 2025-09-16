@@ -6,7 +6,6 @@ import {
   ChevronUp,
   ChevronDown,
   Search,
-  Filter,
 } from "lucide-react";
 import api from "../../services/api";
 import useAuthStore from "../../store/authStore";
@@ -20,7 +19,7 @@ function GestionRoles() {
   const [roles, setRoles] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
-  const [sortField, setSortField] = useState("codigo");
+  const [sortField, setSortField] = useState("nombre");
   const [sortDirection, setSortDirection] = useState("asc");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
@@ -31,7 +30,7 @@ function GestionRoles() {
   const [totalItems, setTotalItems] = useState(0);
 
   const [formData, setFormData] = useState({
-    codigo: "",
+    nombre: "",
     descripcion: "",
   });
 
@@ -39,12 +38,11 @@ function GestionRoles() {
   const [rolToDelete, setRolToDelete] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // Debounce de búsqueda
+  // Debounce búsqueda
   useEffect(() => {
     const timerId = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
     }, 500);
-
     return () => clearTimeout(timerId);
   }, [searchTerm]);
 
@@ -111,13 +109,13 @@ function GestionRoles() {
     if (rol) {
       setEditingRol(rol);
       setFormData({
-        codigo: rol.codigo,
+        nombre: rol.nombre,
         descripcion: rol.descripcion || "",
       });
     } else {
       setEditingRol(null);
       setFormData({
-        codigo: "",
+        nombre: "",
         descripcion: "",
       });
     }
@@ -196,7 +194,7 @@ function GestionRoles() {
     <div className="p-6 bg-white dark:bg-gray-900 min-h-screen">
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Gestión de Roles
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1">
@@ -232,11 +230,11 @@ function GestionRoles() {
             <tr>
               <th
                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer"
-                onClick={() => handleSort("codigo")}
+                onClick={() => handleSort("nombre")}
               >
                 <div className="flex items-center">
-                  Código
-                  {sortField === "codigo" &&
+                  Nombre
+                  {sortField === "nombre" &&
                     (sortDirection === "asc" ? (
                       <ChevronUp className="h-4 w-4 ml-1" />
                     ) : (
@@ -273,7 +271,7 @@ function GestionRoles() {
                   className="hover:bg-gray-50 dark:hover:bg-gray-700"
                 >
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                    {rol.codigo}
+                    {rol.nombre}
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-300">
                     {rol.descripcion || "-"}
@@ -301,7 +299,6 @@ function GestionRoles() {
         </table>
       </div>
 
-      {/* Paginación */}
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
@@ -310,7 +307,6 @@ function GestionRoles() {
         onPageChange={(page) => setCurrentPage(page)}
       />
 
-      {/* Modal */}
       {isModalOpen && (
         <Modal
           isOpen={isModalOpen}
@@ -321,16 +317,16 @@ function GestionRoles() {
             <div className="grid grid-cols-1 gap-4">
               <div>
                 <label
-                  htmlFor="codigo"
+                  htmlFor="nombre"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Código
+                  Nombre
                 </label>
                 <input
                   type="text"
-                  id="codigo"
-                  name="codigo"
-                  value={formData.codigo}
+                  id="nombre"
+                  name="nombre"
+                  value={formData.nombre}
                   onChange={handleInputChange}
                   className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white"
                   required
@@ -372,7 +368,6 @@ function GestionRoles() {
         </Modal>
       )}
 
-      {/* Confirmación eliminación */}
       {showDeleteConfirm && (
         <ConfirmationDialog
           isOpen={showDeleteConfirm}
@@ -384,7 +379,7 @@ function GestionRoles() {
           confirmClass="bg-red-500 hover:bg-red-600 text-white"
         >
           ¿Estás seguro de que deseas eliminar el rol{" "}
-          <strong>{rolToDelete?.codigo}</strong>? Esta acción no se puede
+          <strong>{rolToDelete?.nombre}</strong>? Esta acción no se puede
           deshacer.
         </ConfirmationDialog>
       )}

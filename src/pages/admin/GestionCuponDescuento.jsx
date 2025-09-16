@@ -141,12 +141,12 @@ function GestionCupones() {
     try {
       const dataToSend = { ...formData };
       if (editingCupon) {
-        await api.put(`/cupon/${editingCupon.id}`, dataToSend, {
+        await api.put(`/cuponDescuento/${editingCupon.id}`, dataToSend, {
           headers: { Authorization: `Bearer ${token}` }
         });
         toast.success('Cupón actualizado con éxito');
       } else {
-        await api.post('/cupon', dataToSend, {
+        await api.post('/cuponDescuento', dataToSend, {
           headers: { Authorization: `Bearer ${token}` }
         });
         toast.success('Cupón creado con éxito');
@@ -167,7 +167,7 @@ function GestionCupones() {
   const handleConfirmDelete = async () => {
     if (cuponToDelete) {
       try {
-        await api.delete(`/cupon/${cuponToDelete.id}`, {
+        await api.delete(`/cuponDescuento/${cuponToDelete.id}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         toast.success('Cupón eliminado con éxito');
@@ -223,7 +223,6 @@ function GestionCupones() {
             </select>
             <Filter className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
           </div>
-
           <button
             onClick={() => handleOpenModal()}
             className="flex items-center justify-center px-4 py-2 bg-gradient-to-r from-green-500 to-green-700 text-white rounded-lg hover:from-green-600 hover:to-green-800 transition-all duration-200 shadow-md"
