@@ -7,7 +7,6 @@ import Typography from "@mui/material/Typography";
 import Menu from "@mui/material/Menu";
 import MenuIcon from "@mui/icons-material/Menu";
 import Container from "@mui/material/Container";
-import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
 import Tooltip from "@mui/material/Tooltip";
 import MenuItem from "@mui/material/MenuItem";
@@ -15,13 +14,17 @@ import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import Badge from "@mui/material/Badge";
 import logoNaturalWish from "../data/logoNaturalWish.png";
 import { pages } from "../data/page-label.js";
-import { Link } from "react-router-dom";
-const settings = ["Profile", "Account", "Dashboard", "Logout"];
+import { Link, useNavigate } from "react-router-dom";
+import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
+import useAuth from "../hooks/useAuth.js";
+
 
 function ResponsiveAppBar() {
   const [anchorElNav, setAnchorElNav] = useState(null);
   const [anchorElUser, setAnchorElUser] = useState(null);
-
+  const navigate = useNavigate();
+  const token = localStorage.getItem('accessToken') || null;
+ const {cantidadCarrito,setCantidadCarrito}=useAuth()
   const handleOpenNavMenu = (event) => {
     setAnchorElNav(event.currentTarget);
   };
@@ -143,21 +146,26 @@ function ResponsiveAppBar() {
                 </Button>
               ))}
             </Box>
+         
             <Box sx={{ flexGrow: 0 }}>
               <IconButton sx={{ marginRight: 2 }}>
                 <Badge
+                sx={{color:"white"}}
+                  color="success"
                   badgeContent={
-                    2
+                  cantidadCarrito
                   } 
                 >
+                  <Link to={'/carrito'}>
                   <ShoppingCartOutlinedIcon
                     sx={{ color: "white" }}
                   ></ShoppingCartOutlinedIcon>
+                  </Link>
                 </Badge>
               </IconButton>
               <Tooltip title="Abrir ajustes">
                 <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-                  <Avatar alt="Remy Sharp" src="/static/images/avatar/2.jpg" />
+                  <AccountCircleOutlinedIcon fontSize="medium" sx={{ color:"white" }}> </AccountCircleOutlinedIcon>
                 </IconButton>
               </Tooltip>
               <Menu
@@ -176,13 +184,32 @@ function ResponsiveAppBar() {
                 open={Boolean(anchorElUser)}
                 onClose={handleCloseUserMenu}
               >
-                {settings.map((setting) => (
-                  <MenuItem key={setting} onClick={handleCloseUserMenu}>
+                
+                  <MenuItem onClick={()=>{
+                    if (token) {
+                      // logout: eliminar token y redirigir al home
+                  handleCloseUserMenu,
+                 localStorage.removeItem('accessToken');
+                 localStorage.removeItem('refreshToken');
+                 localStorage.removeItem('carrito');
+                 setCantidadCarrito(0);
+                 navigate('/');
+               } else {
+                 // ir a login
+                 navigate('/login');
+                 handleCloseUserMenu
+               }
+
+                  }
+               
+                  
+                    
+                  }>
                     <Typography sx={{ textAlign: "center" }}>
-                      {setting}
+                      {token?'Cerrar sesion':'Inciar sesion'}
                     </Typography>
                   </MenuItem>
-                ))}
+               
               </Menu>
             </Box>
           </Toolbar>

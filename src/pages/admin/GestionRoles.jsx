@@ -22,7 +22,7 @@ function GestionRoles() {
   const [sortField, setSortField] = useState("nombre");
   const [sortDirection, setSortDirection] = useState("asc");
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
+  const [itemsPerPage,setItemsPerPage] = useState(10);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRol, setEditingRol] = useState(null);
   const { token } = useAuthStore();
@@ -191,6 +191,7 @@ function GestionRoles() {
   const paginatedRoles = roles || [];
 
   return (
+    token &&
     <div className="p-6 bg-white dark:bg-gray-900 min-h-screen">
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>

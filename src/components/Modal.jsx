@@ -18,7 +18,7 @@ const Modal = ({
   onClose,
   title,
   children,
-  width = 'max-w-lg',
+  width = 'max-w-2xl',
   showBackdrop = true,
   backdropColor = 'rgba(0, 0, 0, 0.5)',
   showCloseButton = true,

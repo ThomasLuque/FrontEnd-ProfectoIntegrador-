@@ -14,7 +14,6 @@ import useAuthStore from '../../store/authStore';
 import * as toast from '../../utils/toast';
 import moment from 'moment';
 import 'react-toastify/dist/ReactToastify.css';
-
 import ConfirmationDialog from '../../components/ConfirmationDialog';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Paginacion';
@@ -28,7 +27,7 @@ function GestionCupones() {
   const [sortField, setSortField] = useState('nombre');
   const [sortDirection, setSortDirection] = useState('asc');
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage,setItemsPerPage] = useState(10);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCupon, setEditingCupon] = useState(null);
   const { token } = useAuthStore();
@@ -189,6 +188,7 @@ function GestionCupones() {
   const paginatedCupones = cupones || [];
 
   return (
+    token &&
     <div className="p-6 bg-white dark:bg-gray-900 min-h-screen">
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>

@@ -1,5 +1,4 @@
 import Card from "@mui/material/Card";
-import CardActions from "@mui/material/CardActions";
 import CardContent from "@mui/material/CardContent";
 import CardMedia from "@mui/material/CardMedia";
 import Button from "@mui/material/Button";
@@ -12,16 +11,20 @@ import { IconButton } from "@mui/material";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import useAuth from "../hooks/useAuth";
-import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-function ListaProductos() {
+import PaginacionHome from "./PaginacionHome";
+function ListaProductos({filtros}) {
+  const {categoriaSeleccionada,filtro,busqueda}=filtros 
   const {cupon}=useAuth()
   const [productos, setProductos] = useState([]);
+  const [paginaActual,setPaginaActual]=useState(1)
+  const productosXPagina=8
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  
   const navigate=useNavigate()
   useEffect(() => {
-    const fetchCategorias = async () => {
+    const fetchProductos = async () => {
       try {
         const response = await axios.get("http://localhost:3000/api/productos");
         console.log(response)
@@ -35,8 +38,15 @@ function ListaProductos() {
       }
     };
 
-    fetchCategorias();
+    fetchProductos();
   }, []);
+  
+  // Resetear la página cuando cambian los filtros.
+  // Hacemos esto en un useEffect para evitar llamar setState durante el render.
+  useEffect(() => {
+    setPaginaActual(1);
+  }, [categoriaSeleccionada, filtro, busqueda]);
+
 
   if (loading) {
     return (
@@ -49,19 +59,47 @@ function ListaProductos() {
   if (error) {
     return <div className="text-red-500 p-4 text-center">{error}</div>;
   }
-
   function navegarADetalle(id){
     navigate(`/producto/${id}`)
   }
 
-  return (
-    <>
-      <div className="flex justify-center ">
+   function aplicarFiltros(productos) {
+  
+     let productosFiltrados = productos
+    if (categoriaSeleccionada) {
+      productosFiltrados = productosFiltrados.filter(
+        (p) => p.idCategoria === categoriaSeleccionada
+      );
+    } 
+    if( filtro) {
+       if (filtro === "Mejor valorados") {
+         productosFiltrados = productosFiltrados.filter((p) => p.valoracion >= 4.5)
+        }else if (filtro === "Ofertas") {
+        productosFiltrados = productosFiltrados.filter((p) => p.oferta === true)
+      }
+    }
+    if (busqueda) {
+      productosFiltrados = productosFiltrados.filter((p) =>
+        p.nombre.toLowerCase().includes(busqueda.toLowerCase())
+    );
+  }
+  
+  
+  return productosFiltrados;
+}
+const productosFiltrados=aplicarFiltros(productos)
+const ultimoProductoIndex=paginaActual*productosXPagina
+const primerProductoIndex=ultimoProductoIndex-productosXPagina
+const productosActuales=productosFiltrados.slice(primerProductoIndex,ultimoProductoIndex)
+
+return (
+  <>
+      <div id="listaProductos" className="flex justify-center ">
         <div className="m-2.5 sm:grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {productos
-            .filter((p) => p.activo == true)
+          {productosActuales.length >=1?
+            productosActuales.filter((p) => p.activo == true)
             .map((p) => (
-              <div onClick={()=>navegarADetalle(p.id)}>
+              
 
               <Card
                 key={p.id}
@@ -87,7 +125,7 @@ function ListaProductos() {
                 {p.oferta && cupon? null: 
                   p.oferta?
                   (
-                  <div className="absolute -left-10 top-4 w-40 bg-green-600 text-white text-shadow-md  text-center transform -rotate-45 shadow-lg z-10">
+                  <div className="absolute -left-12 top-4 w-40 bg-green-600 text-white text-shadow-md  text-center transform -rotate-45 shadow-lg z-10">
                     OFERTA
                   </div>
                 ):null}
@@ -96,10 +134,11 @@ function ListaProductos() {
                     <FavoriteBorderIcon />
                   </IconButton>
                 </Box>
+                <div onClick={()=>{navegarADetalle(p.id)}}>
                 <Box sx={{ display: "flex", justifyContent: "center" }}>
                   <CardMedia
                     component="img"
-                    image={p.imagenUrl}
+                    image={p.imagenPrincipal?.url}
                     alt={p.nombre}
                     sx={{
                       height: 300, // altura fija
@@ -108,6 +147,8 @@ function ListaProductos() {
                     }}
                   />
                 </Box>
+                  
+                </div>
                 <CardContent
                   sx={{
                     flexGrow: 1,
@@ -187,11 +228,21 @@ function ListaProductos() {
                   </Box>
                 </CardContent>
               </Card>
-              </div>
+              
             
-            ))}
+            )):
+
+            <div className="col-span-4 p-10">
+              <div className="bg-white/80 text-green-900 p-6 rounded-lg shadow-md">
+                <h3 className="text-lg font-semibold mb-2">No se encontraron productos</h3>
+                <p className="text-sm">Intenta limpiar los filtros o probar otra búsqueda.</p>
+              </div>
+            </div>}
+  
         </div>
       </div>
+
+      <PaginacionHome totalProductos={productosFiltrados.length} productosXPagina={productosXPagina} setPaginaActual={setPaginaActual} paginaActual={paginaActual}/>
     </>
   );
 }

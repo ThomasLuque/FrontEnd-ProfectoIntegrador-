@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import api from '../services/api';
 
+
 console.log('[AuthStore] Inicializando store de autenticación');
 
 const useAuthStore = create((set) => ({
@@ -50,11 +51,13 @@ const useAuthStore = create((set) => ({
 
   logout: () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
     set({
       user: null,
       token: null,
       isAuthenticated: false,
     });
+   
   },
 
   checkAuth: async () => {

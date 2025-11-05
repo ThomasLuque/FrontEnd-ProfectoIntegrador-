@@ -1,35 +1,66 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import Chip from "@mui/material/Chip";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { TextField, InputAdornment } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
+import api from '../services/api.js';
+import { useEffect,useState } from "react";
 
-function BarraFiltros() {
+function BarraFiltros({filtros}) {
+  const {setBusqueda,setCategoriaSeleccionada,setFiltro}=filtros
   const seleccionFiltros = [
-    "Nuevos ingresos",
-    "Más vendidos",
-    " Mejor valorados",
+    
+    "Mejor valorados",
     "Ofertas",
-    "Envío gratis",
+    
   ];
+  const [categorias, setCategorias] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  useEffect(() => {
+    fetchCategorias();
+  }, []);
+  const fetchCategorias = async () => {
+      try {
+        const response = await api.get("/categorias");
+        if (response && response.data) {
+          setCategorias(response.data);
+        }
+      } catch (error) {
+        console.error("Error al obtener categorías:", error);
+      }
+    };
   //estado para que se activen o se desactiven los filtros, en este caso solo para el color nota:se inicia en un array por que ahi se van almacenar todos los botones seleccionados
-  const [filtros, setFiltros] = React.useState([]);
+  const [filtrosSeleccionado, setFiltrosSeleccionado] = React.useState([]);
 
-  const handleChange = (event, newFiltros) => {
-    setFiltros(newFiltros);
+  
+  // Permitir solo un filtro seleccionado a la vez
+  const toggleFilter = (filtro) => {
+    setFiltrosSeleccionado((prev) => {
+      if (prev.includes(filtro)) {
+        setFiltro(false)
+        // si ya estaba seleccionado, deseleccionar
+        return [];
+      }
+      // seleccionar solo este filtro
+      setFiltro(filtro);
+      return [filtro];
+    });
   };
-  //estado para
-  const [categorias, setCategorias] = React.useState("");
-
   const handleChange2 = (event) => {
-    setCategorias(event.target.value);
+    setSelectedCategory(event.target.value);
+    setCategoriaSeleccionada(event.target.value);
   };
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value); 
+    setBusqueda(e.target.value);
+  }
+  //estado para (otros handlers si son necesarios)
   return (
     <Box
       sx={{
@@ -50,54 +81,48 @@ function BarraFiltros() {
           display: { xs: "block", md: "flex", justifyContent: "space-between" },
         }}
       >
-        <ToggleButtonGroup
-          value={filtros}
-          onChange={handleChange}
-          aria-label="filtros"
-          sx={{ margin: 2 }}
-        >
-          {seleccionFiltros.map((filtro) => (
-            <ToggleButton
-              key={filtro}
-              value={filtro}
-              sx={{
-                borderRadius: 2,
-                color: "#000",
-                "&.Mui-selected": {
-                  /*&  representa el propio componente (en este caso, el botón).   
-                  .Mui-selected  es una clase que Material UI le pone automáticamente al ToggleButton cuando está seleccionado (activo).*/
-                  color: "#fff",
-                  backgroundColor: "#66bb6a",
-                  borderColor: "#66bb6a",
-                },
-                "&.Mui-selected:hover": {
-                  backgroundColor: "#5aae5e",
-                },
-              }}
-            >
-              {filtro}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+        {/* Chips para filtros */}
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', m: 2 }}>
+          {seleccionFiltros.map((filtro) => {
+            const selected = filtrosSeleccionado.includes(filtro);
+            return (
+              <Chip
+                key={filtro}
+                label={filtro}
+                clickable
+                onClick={() => toggleFilter(filtro)}
+                color={selected ? 'success' : 'default'}
+                variant={selected ? 'filled' : 'outlined'}
+                sx={selected ? { bgcolor: '#66bb6a', color: '#fff' } : {}}
+                
+                
+              />
+            );
+          })}
+        </Box>
         <Box>
           <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
             <InputLabel id="demo-select-small-label">Categoria</InputLabel>
             <Select
               sx={{ display: "flex", flexWrap: "nowrap" }}
-              value={categorias}
+              value={selectedCategory}
               label="Categoria"
               onChange={handleChange2}
             >
-              <MenuItem value={"Accesorios"}>Accesorios</MenuItem>
-              <MenuItem value={"Decoraciones "}>Decoracion</MenuItem>
-              <MenuItem value={"iluminacion"}>Iluminacion</MenuItem>
+              <MenuItem value={false}>Todas</MenuItem>
+              {
+                categorias.map((categoria) => (
+                  <MenuItem key={categoria.id} value={categoria.id}>{categoria.nombre}</MenuItem>
+                ))
+              }
             </Select>
           </FormControl>
           <TextField
             placeholder="Buscar..."
             variant="outlined"
             size="small"
-            onChange={handleChange}
+            value={searchTerm}
+            onChange={handleSearchChange}
             sx={{ width: 300, paddingTop: 1 }}
             InputProps={{
               startAdornment: (

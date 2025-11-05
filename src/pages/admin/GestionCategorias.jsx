@@ -32,7 +32,7 @@ function GestionCategorias() {
   const [sortField, setSortField] = useState('nombre');
   const [sortDirection, setSortDirection] = useState('asc');
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage,setItemsPerPage] = useState(10);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategoria, setEditingCategoria] = useState(null);
   const { token } = useAuthStore();
@@ -230,6 +230,7 @@ function GestionCategorias() {
 
   // Renderizado del componente
   return (
+    token &&
     <div className="p-6 bg-white dark:bg-gray-900 min-h-screen">
       {/* Estilos para la animación de la barra de progreso */}
       <style>{`

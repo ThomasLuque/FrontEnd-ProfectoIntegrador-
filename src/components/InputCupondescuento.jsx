@@ -1,69 +1,133 @@
-import { Paper } from "@mui/material";
+import {
+  Paper,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+} from "@mui/material";
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useAuth from "../hooks/useAuth";
+
 function InputCunponDescuento() {
-    const {cupon,setCupon}=useAuth()
-    const [inputValue, setInputValue] = useState(null);
-    const [codigoCupon, setCodigoCupon] = useState(null);
-    const [mensaje, setMensaje] = useState(null);
-    //const [cuponDescuento, setCuponDescuento] = useState(null);
-    const [error,setError]=useState(null)
-  useEffect(() => {
-    const fetchCuponDescuento = async () => {
-       if (!codigoCupon) return;
-        try {
-        const response = await axios.get(
-          `http://localhost:3000/api/cuponDescuento/validar/${codigoCupon}`
-        );
-        console.log(response.data);
-        setCupon(response.data)
-        //setCuponDescuento(response.data);
-        setMensaje(`Cupon de descuento activado`)
-        setError(null)
-      } catch (err) {
-        setError("Error al buscar cupon");
+  const { cupon, setCupon } = useAuth();
+  const [inputValue, setInputValue] = useState("");
+  const [error, setError] = useState(null);
+  const [openModal, setOpenModal] = useState(false);
+  const [modalType, setModalType] = useState(null); // "success" | "remove"
 
-        console.error("Error al cargar las categorías:", err);
-      }
-    };
+  const aplicarCupon = async () => {
+    if (!inputValue) return;
+    try {
+      const response = await axios.get(
+        `http://localhost:3000/api/cuponDescuento/validar/${inputValue}`
+      );
+      setCupon(response.data);
+      setError(null);
+      setModalType("success");
+      setOpenModal(true);
+    } catch {
+      setError("❌ Error al buscar cupón");
+      setCupon(null);
+    }
+  };
 
-    fetchCuponDescuento();
-  }, [codigoCupon]);
+  const quitarCupon = () => {
+    setInputValue("");
+    setCupon(null);
+    setError(null);
+    setModalType("remove");
+    setOpenModal(true);
+  };
 
- function borrarInput(){
-  document.getElementById('inputCupon').value=''
- }
-
-  return <>
+  return (
     <div className="flex justify-center">
-    <Paper sx={{padding:2, display:"inline", justifyItems:"center"}}>
-    <input className="p-1 rounded-2xl border-solid border-black border-1 mb-1.5" id="inputCupon" onKeyDown={(e)=>{ if(e.key=='Enter'){setCodigoCupon(inputValue)}}}  placeholder="Cupon de descuento" type="text"  onChange={(e)=>{setInputValue(e.target.value)}}/>
-    <div className="flex">
-      <button className=" p-1 ml-2.5 text-red-700 rounded-2xl border-solid border-red-700 border-2 hover:cursor-pointer justify-end"  onClick={()=>{setCupon(null),borrarInput(),setError(null)}}>Quitar Cupon</button>
-    <button className=" p-1 ml-2.5 text-green-700 rounded-2xl border-solid border-green-700 border-2 hover:cursor-pointer" onClick={()=>{setCodigoCupon(inputValue)}}>Aplicar cupon</button>
+      <Paper
+        sx={{
+          padding: 3,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 2,
+          minWidth: "320px",
+        }}
+      >
+        <h3 className="text-lg font-semibold mb-2">Aplicar cupón de descuento</h3>
+
+        <input
+          className="p-2 rounded-xl border border-gray-400 w-full focus:outline-none focus:ring-2 focus:ring-green-500"
+          value={inputValue}
+          placeholder="Escribe tu cupón aquí"
+          type="text"
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") aplicarCupon();
+          }}
+        />
+
+        <div className="flex gap-3 mt-2">
+          <button
+            className="px-3 py-1 text-red-600 rounded-xl border border-red-600 hover:bg-red-50"
+            onClick={quitarCupon}
+          >
+            Quitar cupón
+          </button>
+          <button
+            className="px-3 py-1 text-green-600 rounded-xl border border-green-600 hover:bg-green-50"
+            onClick={aplicarCupon}
+          >
+            Aplicar cupón
+          </button>
+        </div>
+
+        {error && <div className="mt-3 text-red-600 font-medium">{error}</div>}
+      </Paper>
+
+      {/* Modal dinámico */}
+      <Dialog open={openModal} onClose={() => setOpenModal(false)}>
+        {modalType === "success" && cupon && (
+          <>
+            <DialogTitle className="text-green-700">
+              🎉 Cupón aplicado con éxito
+            </DialogTitle>
+            <DialogContent>
+              <p className="mb-2">¡Tu cupón fue validado correctamente!</p>
+              <p>
+                Cupón aplicado:{" "}
+                <span className="font-semibold">{cupon.nombre}</span>
+              </p>
+              <p>
+                Descuento:{" "}
+                <span className="font-semibold">
+                  -{cupon.porcentajeDescuento}%
+                </span>
+              </p>
+            </DialogContent>
+          </>
+        )}
+
+        {modalType === "remove" && (
+          <>
+            <DialogTitle className="text-red-600">❌ Cupón eliminado</DialogTitle>
+            <DialogContent>
+              <p>El cupón fue quitado correctamente.</p>
+            </DialogContent>
+          </>
+        )}
+
+        <DialogActions>
+          <Button
+            onClick={() => setOpenModal(false)}
+            color={modalType === "success" ? "success" : "error"}
+            variant="contained"
+          >
+            Aceptar
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
-    <p>
-        {
-            error? 
-            error
-            :
-            cupon?
-            <div>
-                {mensaje}   
-                <div>Cupon aplicado: {cupon.nombreCupon}</div> 
-                <div>Descuento: -{cupon.porcentajeDescuento}%</div>
-
-            </div>
-                :
-              null
-        }
-    </p>
-    </Paper>
-    </div>
-
-
-  </>;
+  );
 }
 
 export default InputCunponDescuento;

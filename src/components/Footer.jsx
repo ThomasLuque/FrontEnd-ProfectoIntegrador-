@@ -5,14 +5,15 @@ import FacebookIcon from "@mui/icons-material/Facebook";
 import TwitterIcon from "@mui/icons-material/Twitter";
 import Link from "@mui/material/Link";
 import { pages } from "../data/page-label.js";
-import TextField from "@mui/material/TextField";
+import { Link as Linkeo } from "react-router-dom";
+
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import { preguntas } from "../data/preguntasFrecuentes.js";
 function Footer() {
   const socialIcons = [
-    { icon: <FacebookIcon sx={{ color: "green" }} />, name: "facebook" },
-    { icon: <InstagramIcon sx={{ color: "green" }} />, name: "instagram" },
-    { icon: <TwitterIcon sx={{ color: "green" }} />, name: "twitter" },
+    { icon: <FacebookIcon sx={{ color: "green" }} />, name: "facebook",href:'https://www.facebook.com' },
+    { icon: <InstagramIcon sx={{ color: "green" }} />, name: "instagram",href:'https://www.instagram.com' },
+    { icon: <TwitterIcon sx={{ color: "green" }} />, name: "twitter",href:'https://x.com' },
   ];
   return (
     <>
@@ -27,10 +28,10 @@ function Footer() {
           >
             <List>
               {pages.map((p) => (
-                <ListItem key={p.id}>
-                  <Link path={p.path} color="inherit" underline="hover">
+                <ListItem key={p.id}>                 
+                  <Linkeo to={p.path} color="inherit" underline="hover" onClick={() => setTimeout(() => window.scrollTo(0, 0), 0)}>
                     {p.label}
-                  </Link>
+                  </Linkeo>                  
                 </ListItem>
               ))}
             </List>
@@ -41,9 +42,9 @@ function Footer() {
           <List>
             {preguntas.map((p, i) => (
               <ListItem key={i}>
-                <Link color="inherit" underline="hover">
+                <Linkeo to="/quienesSomos#preguntas-frecuentes" color="inherit" underline="hover" className="hover:cursor-pointer"   >
                   {p}
-                </Link>
+                </Linkeo>
               </ListItem>
             ))}
           </List>
@@ -64,6 +65,8 @@ function Footer() {
               {socialIcons.map((r, i) => (
                 <ListItem key={i} sx={{ display: "flex" }}>
                   <Link
+                    href={r.href}
+                    target='_blank'
                     underline="none"
                     color="inherit"
                     sx={{ display: "flex", flexDirection: "column" }}
@@ -86,34 +89,23 @@ function Footer() {
                 Ante cualquier consulta, no dudes en contactarnos. ¡Estamos para
                 ayudarte!
               </Typography>
-              <div className="flex flex-row mt-3">
-                <TextField
-                  id="outlined-helperText"
-                  label="Email"
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      "& fieldset": {
-                        borderColor: "white", // borde por defecto
-                      },
-                    },
-                    input: {
-                      color: "white",
-                    },
-                    // Cambiar color del label
-                    "& .MuiInputLabel-root": {
-                      color: "white",
-                    },
-                  }}
-                ></TextField>
-                <IconButton sx={{ color: "white" }}>
-                  <SendOutlinedIcon></SendOutlinedIcon>
-                </IconButton>
+              <div className="flex flex-row mt-3 items-center gap-3">
+          <a
+  href="https://mail.google.com/mail/?view=cm&fs=1&to=soportenatural@mailinator.com&su=Consulta%20de%20soporte&body=Hola%2C%20necesito%20ayuda%20con..."
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Contactar soporte por correo"
+  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-shadow shadow-sm"
+>
+  <SendOutlinedIcon sx={{ fontSize: 18, color: 'white' }} />
+  <span className="text-sm">Haz clic aquí</span>
+</a>
               </div>
             </div>
           </Box>
         </div>
       </div>
-      <div className="bg-green-950 text-white">
+      <div className="bg-green-950 text-white text-center">
         Derechos de autor (© 2025 Natural Wish)
       </div>
     </>

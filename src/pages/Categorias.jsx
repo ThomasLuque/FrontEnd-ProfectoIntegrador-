@@ -1,11 +1,21 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-
+import RecyclingIcon from '@mui/icons-material/Recycling'
+import CompostIcon from '@mui/icons-material/Compost';
+import SpaIcon from '@mui/icons-material/Spa';
+import ForestIcon from '@mui/icons-material/Forest';
 const ListadoCategorias = () => {
   const [categorias, setCategorias] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const tamanoIcono=100;
+  const icons=[
+    <RecyclingIcon sx={{fontSize:tamanoIcono}} className="text-green-600 text-6xl m-4 " />,
+    <CompostIcon sx={{fontSize:tamanoIcono}} className="text-green-600 text-6xl m-4 " />,
+    <SpaIcon sx={{fontSize:tamanoIcono}} className="text-green-600 text-6xl m-4 " />,
+    <ForestIcon sx={{fontSize:tamanoIcono}} className="text-green-600 text-6xl m-4 " />
+  ]
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -38,24 +48,22 @@ const ListadoCategorias = () => {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-6">Listado de Categorías</h1>
+    <div className='h-max w-full p-8 h-screen bg-[url("https://png.pngtree.com/background/20210715/original/pngtree-quiet-beautiful-gold-leaf-plant-green-yellow-white-natural-background-picture-image_1284095.jpg")] bg-center bg-cover'>
+      <h1 className="text-2xl font-bold mb-6 text-center">Listado de Categorías</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {categorias.length === 0 ? (
-          <p className="text-gray-500">No hay categorías disponibles</p>
+          <p className="text-gray-500 ">No hay categorías disponibles</p>
         ) : (
-          categorias.map((categoria) => (
+          categorias.map((categoria, idx) => (
             <div 
               key={categoria.id} 
               className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transform transition hover:scale-105"
               onClick={() => handleCategoriaClick(categoria.id)}
             >
-              <img 
-                src={categoria.imagenUrl} 
-                alt={categoria.nombre} 
-                className="w-full h-48 object-cover"
-              />
-              <h3 className="p-4 font-medium text-lg">{categoria.nombre}</h3>
+              <div className="flex items-center justify-center pt-4">
+                {icons[idx % icons.length]}{/* hace la divicion de el indice el array de categorias por la cantidad de iconos y con operador modulo (%) saco el resto de la division y eso seria el indice del icono a mostrar */}
+              </div>
+              <h3 className="p-4 font-medium text-lg text-center">{categoria.nombre}</h3>
             </div>
           ))
         )}

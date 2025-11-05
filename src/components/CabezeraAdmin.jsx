@@ -1,12 +1,12 @@
 import React from 'react';
 import useAuthStore from '../store/authStore';
-import { Link } from 'react-router-dom';
+import { Link,useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { Users, Tag, Home, LogOut } from 'lucide-react'
+import { Users, Tag, Home, LogOut,UserCog,Percent,Package } from 'lucide-react'
 export default function CabezeraAdmin() {
   const { token, logout } = useAuthStore()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  
+  const navigate=useNavigate();
   return (
 
    <div className=" bg-gray-900">
@@ -28,18 +28,35 @@ export default function CabezeraAdmin() {
                       Categorías
                     </Link>
                     <Link to="/admin/gestionRoles" className="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-green-300 dark:text-gray-300 dark:hover:text-white">
-                      <Tag className="h-5 w-5 mr-1" />
+                      <UserCog className="h-5 w-5 mr-1" />
                       Roles
                     </Link>
                     <Link to="/admin/gestionCupones" className="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-green-300 dark:text-gray-300 dark:hover:text-white">
-                      <Tag className="h-5 w-5 mr-1" />
+                      <Percent className="h-5 w-5 mr-1" />
                       Cupones
+                    </Link>
+                     <Link to="/admin/gestionProductos" className="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-green-300 dark:text-gray-300 dark:hover:text-white">
+                      <Package className="h-5 w-5 mr-1" />
+                      Productos
                     </Link>
                   </div>
                 </div>
                 <div className="hidden md:flex items-center">
                   <button
-                    onClick={logout}
+                    onClick={() => {
+                    
+                    navigate('/');
+                  }}
+                    className="mr-12 inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                  >
+                    <LogOut className="h-4 w-4 mr-1" />
+                   Ir a tienda
+                  </button>
+                  <button
+                    onClick={() => {
+                    logout();
+                    navigate('/loginAdmin');
+                  }}
                     className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
                   >
                     <LogOut className="h-4 w-4 mr-1" />
@@ -105,6 +122,7 @@ export default function CabezeraAdmin() {
                 <button
                   onClick={() => {
                     logout();
+                    navigate('/loginAdmin');
                     setIsMenuOpen(false);
                   }}
                   className="w-full text-left block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-green-300 dark:text-gray-300 dark:hover:bg-gray-700"
